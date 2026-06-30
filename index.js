@@ -457,6 +457,13 @@ var renderTime;
 
 paper.view.autoUpdate = false; // prevent automatic repaints during construction
 
+// Clipper cold-start warm-up: the very first boolean op (drawFrame's clipSubtract
+// for z=0) silently returns empty if it runs before paper.js has yielded/rendered
+// once, leaving the bottom layer blank. Force one repaint + an event-loop yield so
+// the first *real* op below isn't the cold one. (Must be inside this async IIFE.)
+paper.view.update();
+await new Promise(resolve => setTimeout(resolve, 0));
+
 // iterate through and draw each layer in the stacks
 for (z = 0; z < stacks; z++) {
     pz=pz+prange;
